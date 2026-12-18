@@ -1,1 +1,351 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>پنل مدیریت WireGuard4582</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --bg-grad: radial-gradient(circle at top right, #172554 0%, #070b14 55%);
+      --card: #111827;
+      --card-2: #0f172a;
+      --border: rgba(148, 163, 184, 0.22);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+    }
+    body.theme-emerald { --bg-grad: radial-gradient(circle at top right, #064e3b 0%, #04110c 55%); --accent: #10b981; }
+    body.theme-purple { --bg-grad: radial-gradient(circle at top right, #4c1d95 0%, #0c0714 55%); --accent: #a855f7; }
+    body.theme-light { --bg-grad: linear-gradient(135deg, #e2e8f0 0%, #f8fafc 100%); --card: #fff; --card-2: #f1f5f9; --border: #cbd5e1; --text: #0f172a; --muted: #475569; --accent: #0284c7; }
+    * { box-sizing: border-box; font-family: Tahoma, sans-serif; }
+    body { margin: 0; min-height: 100vh; background: var(--bg-grad); color: var(--text); padding: 12px; line-height: 1.6; }
+    .hidden { display: none !important; }
+    .container { max-width: 1100px; margin: 0 auto; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 12px; }
+    .brand { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .brand h1, .brand h2 { margin: 0; color: var(--accent); font-size: 19px; }
+    .badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: bold; border: 1px solid var(--border); background: rgba(56,189,248,0.14); color: var(--accent); }
+    .badge.active { background: rgba(34,197,94,0.15); color: var(--success); border-color: rgba(34,197,94,0.35); }
+    .badge.off { background: rgba(239,68,68,0.15); color: var(--danger); border-color: rgba(239,68,68,0.35); }
+    label { display: block; font-size: 12px; color: var(--muted); margin: 8px 0 4px; }
+    input, select, textarea { width: 100%; padding: 9px 11px; border-radius: 9px; border: 1px solid var(--border); background: var(--card-2); color: var(--text); font-size: 13px; }
+    textarea { min-height: 110px; direction: ltr; text-align: left; font-family: monospace; font-size: 12px; }
+    .btn { border: none; border-radius: 9px; padding: 9px 13px; font-size: 12px; font-weight: bold; cursor: pointer; color: #fff; background: var(--accent); }
+    .btn-sec { background: rgba(148,163,184,0.2); color: var(--text); border: 1px solid var(--border); }
+    .btn-ok { background: var(--success); color: #052e16; }
+    .btn-warn { background: var(--warning); color: #451a03; }
+    .btn-del { background: var(--danger); color: #fff; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+    .stat { background: var(--card-2); border: 1px solid var(--border); border-radius: 11px; padding: 11px; }
+    .stat .val { font-size: 18px; font-weight: bold; color: var(--accent); }
+    .stat .lbl { font-size: 11px; color: var(--muted); }
+    .tabs { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
+    .tab-btn { padding: 8px 13px; border-radius: 9px; border: 1px solid var(--border); background: var(--card-2); color: var(--text); font-size: 12px; font-weight: bold; cursor: pointer; }
+    .tab-btn.active { background: var(--accent); color: #082f49; border-color: transparent; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 720px; }
+    th, td { padding: 9px 7px; border-bottom: 1px solid var(--border); text-align: right; }
+    th { color: var(--muted); background: rgba(148,163,184,0.08); }
+    .progress { height: 8px; border-radius: 99px; background: rgba(148,163,184,0.2); overflow: hidden; margin-top: 4px; }
+    .progress > div { height: 100%; background: var(--accent); }
+    .url-box { direction: ltr; text-align: left; word-break: break-all; background: var(--card-2); border: 1px solid var(--border); padding: 9px; border-radius: 9px; font-size: 11px; font-family: monospace; user-select: all; }
+    .toast { position: fixed; bottom: 16px; left: 16px; background: #0f172a; color: #fff; border: 1px solid var(--accent); padding: 9px 15px; border-radius: 9px; font-size: 12px; z-index: 9999; }
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.7); display: flex; align-items: center; justify-content: center; padding: 12px; z-index: 1000; }
+    .modal { width: 100%; max-width: 540px; max-height: 92vh; overflow-y: auto; }
+  </style>
+</head>
+<body>
 
+<div id="subPublicView" class="container hidden">
+  <div class="card">
+    <div class="brand">
+      <h2 id="pubSubTitle">اشتراک کانفیگ</h2>
+      <span class="badge active" id="pubSubStatus">فعال</span>
+    </div>
+    <p style="font-size:12px;color:var(--muted);margin:4px 0 10px;">کانال سازنده: <strong style="color:var(--accent)">WireGuard4582@</strong></p>
+    <div class="grid-4" id="pubSubStats"></div>
+    <div class="progress" style="height:12px;margin-top:10px;"><div id="pubProgressBar" style="width:0%"></div></div>
+    <label style="margin-top:12px;">محتوای کانفیگ (.conf)</label>
+    <textarea id="pubConfText" readonly style="min-height:170px;"></textarea>
+    <div class="btn-row">
+      <button type="button" class="btn" onclick="copyText(document.getElementById('pubConfText').value, 'کانفیگ کپی شد')">کپی کانفیگ</button>
+      <button type="button" class="btn btn-ok" onclick="downloadText(window._pubFileName || 'config.conf', document.getElementById('pubConfText').value)">دانلود .conf</button>
+      <button type="button" class="btn btn-sec" onclick="window.location.href = window.location.href.split('#')[0]">بازگشت به پنل</button>
+    </div>
+  </div>
+</div>
+
+<div id="appView" class="container">
+  <div class="card">
+    <div class="brand">
+      <div>
+        <h1>پنل مدیریت WireGuard4582</h1>
+        <div style="font-size:12px;color:var(--muted);">کانال سازنده: <strong style="color:var(--accent)">WireGuard4582@</strong></div>
+      </div>
+      <div class="btn-row" style="margin:0;">
+        <button type="button" class="btn btn-sec" onclick="switchTab('settings')">تنظیمات و تم</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button type="button" class="tab-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">داشبورد و آمار</button>
+    <button type="button" class="tab-btn" data-tab="configs" onclick="switchTab('configs')">مدیریت کانفیگ‌ها</button>
+    <button type="button" class="tab-btn" data-tab="create" onclick="switchTab('create')">ساخت / ایمپورت</button>
+    <button type="button" class="tab-btn" data-tab="sub" onclick="switchTab('sub')">لینک ساب</button>
+    <button type="button" class="tab-btn" data-tab="prompt" onclick="switchTab('prompt')">پرامپت آماده</button>
+    <button type="button" class="tab-btn" data-tab="settings" onclick="switchTab('settings')">تم</button>
+  </div>
+
+  <div id="tab-dashboard" class="tab-pane">
+    <div class="grid-4" id="dashStats"></div>
+    <div class="card" style="margin-top:12px;">
+      <h3 style="margin:0 0 10px;font-size:15px;">کانفیگ‌ها</h3>
+      <div class="grid-2" id="configCards"></div>
+    </div>
+  </div>
+
+  <div id="tab-configs" class="tab-pane hidden">
+    <div class="card">
+      <div class="brand" style="margin-bottom:10px;">
+        <h3 style="margin:0;font-size:15px;">لیست کانفیگ‌ها</h3>
+        <input id="searchConfig" type="text" placeholder="جستجو..." oninput="renderConfigs()" style="max-width:220px;" />
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>اسم</th>
+              <th>سرور</th>
+              <th>سیم‌کارت</th>
+              <th>حجم</th>
+              <th>روز</th>
+              <th>کاربر</th>
+              <th>وضعیت</th>
+              <th>عملیات</th>
+            </tr>
+          </thead>
+          <tbody id="configsTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-create" class="tab-pane hidden">
+    <div class="card">
+      <h3 style="margin:0 0 10px;font-size:15px;">ساخت کانفیگ جدید</h3>
+      <div class="grid-2">
+        <div><label>اسم کانفیگ</label><input id="cName" type="text" placeholder="مثلا: FAST_IR" /></div>
+        <div><label>سرور</label><select id="cServer"><option>تانل-مستقیم</option><option>تانل</option><option>مستقیم</option><option>اسپوف</option></select></div>
+        <div><label>سیم‌کارت</label><select id="cSim"><option>همه</option><option>همراه اول</option><option>ایرانسل</option><option>رایتل</option><option>وای‌فای / ثابت</option></select></div>
+        <div><label>حجم کل (GB)</label><input id="cVolume" type="number" value="100" /></div>
+        <div><label>مصرف‌شده (GB)</label><input id="cUsed" type="number" value="0" /></div>
+        <div><label>زمان (روز)</label><input id="cDays" type="number" value="60" /></div>
+        <div><label>تعداد کاربر</label><input id="cUsers" type="number" value="1000" /></div>
+        <div><label>وضعیت</label><select id="cStatus"><option value="active">فعال</option><option value="disabled">غیرفعال</option></select></div>
+      </div>
+      <label>محتوای کانفیگ (.conf)</label>
+      <textarea id="cBody" placeholder="[Interface]&#10;PrivateKey = ..."></textarea>
+      <div class="btn-row">
+        <button type="button" class="btn" onclick="addConfig()">ذخیره کانفیگ جدید</button>
+        <label class="btn btn-sec" style="margin:0;display:inline-flex;align-items:center;">
+          آپلود فایل .conf
+          <input id="importFileInput" type="file" accept=".conf,.txt" class="hidden" onchange="importConfFile(event)" />
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-sub" class="tab-pane hidden">
+    <div class="card">
+      <h3 style="margin:0 0 8px;font-size:15px;">تولید لینک ساب</h3>
+      <div class="grid-2">
+        <div><label>انتخاب کانفیگ</label><select id="subSelect" onchange="buildSubLinks()"></select></div>
+        <div><label>حالت</label><select id="subMode" onchange="buildSubLinks()"><option value="raw">متن خام (.conf)</option><option value="base64">Base64</option></select></div>
+      </div>
+      <label>لینک ساب</label>
+      <div id="subUrlOut" class="url-box"></div>
+      <div class="btn-row">
+        <button type="button" class="btn" onclick="copyText(document.getElementById('subUrlOut').textContent, 'لینک ساب کپی شد')">کپی لینک ساب</button>
+        <button type="button" class="btn btn-ok" onclick="openSubPreview()">باز کردن صفحه ساب</button>
+        <button type="button" class="btn btn-sec" onclick="downloadText('sub.txt', document.getElementById('subContentOut').value)">دانلود sub.txt</button>
+      </div>
+      <label>محتوای ساب</label>
+      <textarea id="subContentOut" readonly></textarea>
+    </div>
+  </div>
+
+  <div id="tab-prompt" class="tab-pane hidden">
+    <div class="card">
+      <h3 style="margin:0 0 8px;font-size:15px;">پرامپت آماده</h3>
+      <textarea id="promptBox" style="min-height:160px;"></textarea>
+      <div class="btn-row">
+        <button type="button" class="btn" onclick="savePrompt()">ذخیره پرامپت</button>
+        <button type="button" class="btn btn-sec" onclick="copyText(document.getElementById('promptBox').value, 'پرامپت کپی شد')">کپی پرامپت</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-settings" class="tab-pane hidden">
+    <div class="card">
+      <h3 style="margin:0 0 10px;font-size:15px;">تغییر تم پنل</h3>
+      <div class="btn-row">
+        <button type="button" class="btn" onclick="setTheme('default')">آبی تیره</button>
+        <button type="button" class="btn btn-ok" onclick="setTheme('emerald')">سبز زمردی</button>
+        <button type="button" class="btn" style="background:#a855f7" onclick="setTheme('purple')">بنفش پرمیوم</button>
+        <button type="button" class="btn btn-sec" onclick="setTheme('light')">روشن</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="editModal" class="modal-bg hidden">
+  <div class="card modal">
+    <h3 style="margin:0 0 10px;font-size:16px;">ویرایش کانفیگ</h3>
+    <input type="hidden" id="eId" />
+    <div class="grid-2">
+      <div><label>اسم</label><input id="eName" type="text" /></div>
+      <div><label>سرور</label><select id="eServer"><option>تانل-مستقیم</option><option>تانل</option><option>مستقیم</option><option>اسپوف</option></select></div>
+      <div><label>سیم‌کارت</label><select id="eSim"><option>همه</option><option>همراه اول</option><option>ایرانسل</option><option>رایتل</option><option>وای‌فای / ثابت</option></select></div>
+      <div><label>حجم کل (GB)</label><input id="eVolume" type="number" /></div>
+      <div><label>مصرف‌شده (GB)</label><input id="eUsed" type="number" /></div>
+      <div><label>روز</label><input id="eDays" type="number" /></div>
+      <div><label>کاربر</label><input id="eUsers" type="number" /></div>
+      <div><label>وضعیت</label><select id="eStatus"><option value="active">فعال</option><option value="disabled">غیرفعال</option></select></div>
+    </div>
+    <label>محتوا (.conf)</label>
+    <textarea id="eBody"></textarea>
+    <div class="btn-row">
+      <button type="button" class="btn" onclick="saveEdit()">ذخیره تغییرات</button>
+      <button type="button" class="btn btn-sec" onclick="closeEdit()">انصراف</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script>
+var STORAGE_KEY = 'wg4582_panel_v6';
+var toastTimer = null;
+window._pubFileName = 'config.conf';
+
+var DEFAULT_DATA = {
+  theme: 'default',
+  prompt: 'برای پنل WireGuard4582@ یک کانفیگ وایرگارد کم‌پینگ و پایدار بساز که روی سیم‌کارت همه اپراتورها (همراه اول، ایرانسل، رایتل) کار کند.',
+  configs: [
+    { id: 'cfg-1', name: 'dadas123_FAST.conf', server: 'تانل-مستقیم', sim: 'همه', volumeGb: 100, usedGb: 12, days: 60, users: 1000, status: 'active', body: '[Interface]\nPrivateKey = REPLACE_WITH_PRIVATE_KEY\nAddress = 10.66.66.2/32\nDNS = 1.1.1.1, 8.8.8.8\nMTU = 1280\n\n[Peer]\nPublicKey = REPLACE_WITH_PUBLIC_KEY\nEndpoint = fast.example.com:51820\nAllowedIPs = 0.0.0.0/0, ::/0' },
+    { id: 'cfg-2', name: 'dadas123_Singapore.conf', server: 'تانل', sim: 'همه', volumeGb: 100, usedGb: 8, days: 60, users: 1000, status: 'active', body: '[Interface]\nPrivateKey = REPLACE_WITH_PRIVATE_KEY\nAddress = 10.66.66.3/32\nDNS = 1.1.1.1, 1.0.0.1\nMTU = 1280\n\n[Peer]\nPublicKey = REPLACE_WITH_PUBLIC_KEY\nEndpoint = sg.example.com:51820\nAllowedIPs = 0.0.0.0/0, ::/0' },
+    { id: 'cfg-3', name: 'dadas123_UAE.conf', server: 'مستقیم', sim: 'همه', volumeGb: 100, usedGb: 5, days: 60, users: 1000, status: 'active', body: '[Interface]\nPrivateKey = REPLACE_WITH_PRIVATE_KEY\nAddress = 10.66.66.4/32\nDNS = 1.1.1.1, 8.8.8.8\nMTU = 1280\n\n[Peer]\nPublicKey = REPLACE_WITH_PUBLIC_KEY\nEndpoint = uae.example.com:51820\nAllowedIPs = 0.0.0.0/0, ::/0' }
+  ]
+};
+
+function loadState() {
+  try {
+    var raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return JSON.parse(JSON.stringify(DEFAULT_DATA));
+    var p = JSON.parse(raw);
+    if (p && Array.isArray(p.configs)) return p;
+  } catch (e) {}
+  return JSON.parse(JSON.stringify(DEFAULT_DATA));
+}
+
+var state = loadState();
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+function showToast(msg) {
+  var el = document.getElementById('toast');
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.remove('hidden');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { el.classList.add('hidden'); }, 2200);
+}
+
+function applyTheme(theme) {
+  document.body.className = '';
+  if (theme === 'emerald') document.body.classList.add('theme-emerald');
+  if (theme === 'purple') document.body.classList.add('theme-purple');
+  if (theme === 'light') document.body.classList.add('theme-light');
+}
+
+function setTheme(theme) {
+  state.theme = theme;
+  saveState();
+  applyTheme(theme);
+  showToast('تم تغییر کرد');
+}
+
+function switchTab(name) {
+  var btns = document.querySelectorAll('.tab-btn');
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].classList.toggle('active', btns[i].getAttribute('data-tab') === name);
+  }
+  var panes = document.querySelectorAll('.tab-pane');
+  for (var j = 0; j < panes.length; j++) panes[j].classList.add('hidden');
+  var target = document.getElementById('tab-' + name);
+  if (target) target.classList.remove('hidden');
+  if (name === 'sub') buildSubLinks();
+}
+
+function renderAll() {
+  renderDashboard();
+  renderConfigs();
+  renderSubSelect();
+  buildSubLinks();
+  var pb = document.getElementById('promptBox');
+  if (pb) pb.value = state.prompt || '';
+}
+
+function renderDashboard() {
+  var total = state.configs.length;
+  var active = state.configs.filter(function (c) { return c.status === 'active'; }).length;
+  var totalVol = state.configs.reduce(function (s, c) { return s + Number(c.volumeGb || 0); }, 0);
+  var totalUsed = state.configs.reduce(function (s, c) { return s + Number(c.usedGb || 0); }, 0);
+
+  document.getElementById('dashStats').innerHTML =
+    '<div class="stat"><div class="val">' + total + '</div><div class="lbl">کل کانفیگ‌ها</div></div>' +
+    '<div class="stat"><div class="val" style="color:var(--success)">' + active + '</div><div class="lbl">فعال</div></div>' +
+    '<div class="stat"><div class="val">' + totalUsed + ' / ' + totalVol + ' GB</div><div class="lbl">مصرف / کل</div></div>' +
+    '<div class="stat"><div class="val">' + (totalVol - totalUsed) + ' GB</div><div class="lbl">باقی‌مانده</div></div>';
+
+  document.getElementById('configCards').innerHTML = state.configs.map(function (c) {
+    var pct = Math.min(100, Math.round((c.usedGb / Math.max(1, c.volumeGb)) * 100));
+    return '<div class="stat">' +
+      '<div class="brand"><strong>' + c.name + '</strong><span class="badge ' + (c.status === 'active' ? 'active' : 'off') + '">' + (c.status === 'active' ? 'فعال' : 'غیرفعال') + '</span></div>' +
+      '<div style="font-size:11px;color:var(--muted);margin:6px 0;">سرور: <b>' + c.server + '</b> | سیم‌کارت: <b>' + c.sim + '</b><br/>زمان: <b>' + c.days + ' روز</b> | کاربر: <b>' + c.users + '</b><br/>مصرف: <b>' + c.usedGb + 'GB</b> از <b>' + c.volumeGb + 'GB</b></div>' +
+      '<div class="progress"><div style="width:' + pct + '%"></div></div>' +
+      '<div class="btn-row">' +
+        '<button type="button" class="btn" onclick="copyById(\'' + c.id + '\')">کپی</button>' +
+        '<button type="button" class="btn btn-ok" onclick="downloadById(\'' + c.id + '\')">دانلود .conf</button>' +
+        '<button type="button" class="btn btn-sec" onclick="openEdit(\'' + c.id + '\')">ویرایش</button>' +
+      '</div></div>';
+  }).join('');
+}
+
+function renderConfigs() {
+  var q = (document.getElementById('searchConfig').value || '').toLowerCase();
+  var rows = state.configs.filter(function (c) {
+    return c.name.toLowerCase().indexOf(q) !== -1 || c.server.indexOf(q) !== -1 || c.sim.indexOf(q) !== -1;
+  });
+  document.getElementById('configsTableBody').innerHTML = rows.map(function (c) {
+    return '<tr>' +
+      '<td><strong>' + c.name + '</strong></td>' +
+      '<td><span class="badge">' + c.server + '</span></td>' +
+      '<td>' + c.sim + '</td>' +
+      '<td>' + c.usedGb + ' / ' + c.volumeGb + ' GB</td>' +
+      '<td>' + c.days + ' روز</td>' +
+      '<td>' + c.users + '</td>' +
+      '<td><span class="badge ' + (c.status === 'active' ? 'active' : 'off') + '">' + (c.status === 'active' ? 'فعال' : 'غیرفعال') + '</span></td>' +
+      '<td><div class="btn-row" style="margin:0;">' +
+        '<button type="button" class="btn btn-sec" onclick="openEdit(\'' + c.id + '\')">ویرایش</button>' +
+        '<button type="button" class="btn btn-ok" onclick="downloadById(\'' + c.id + '\')">دانلود</button>' +
+        '<button type="button" cl
